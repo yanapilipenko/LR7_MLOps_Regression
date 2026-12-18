@@ -143,7 +143,7 @@ def evaluate(label,runs,profile,folder):
                 rows.append(row)
                 write(output,data)
                 mlflow.log_metrics({k:float(row[k]) for k in ("ok","seconds","tokens")},step=sum(map(len,data["tasks"].values())))
-                if row["reason"]=="model_error":
+                if tr["events"] and tr["events"][-1].get("error_type") in ("APIConnectionError","AuthenticationError"):
                     raise RuntimeError(tr["events"][-1].get("error"))
         mlflow.flush_trace_async_logging()
         mlflow.log_dict(data,"summary.json")
