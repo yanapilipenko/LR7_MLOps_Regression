@@ -6,6 +6,7 @@ from collections import Counter
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from series import comparisons
 from gate import compare
 
 
@@ -31,9 +32,8 @@ def table(series):
 
 
 def main():
-    last=Path("eval/latest.txt").read_text().strip()
     base=read("base")
-    others=[read(v) for v in ("aa","candidate",last)]
+    others=[read(v) for v in comparisons()]
     lines=["# Сводные результаты", "## Отладка",table([read("off"),read("on")]),
            "## Итоговые серии",table([base]+others),
            "|Сравнение с base|Гейт|Защищено|Потери|Новые|Потери при строгом правиле|",
@@ -57,7 +57,7 @@ def main():
         for j,s in enumerate(series):
             ax.text(j,i,str(s),ha="center",va="center",color="white" if s==3 else "#192b40")
     ax.set_xticks(range(len(keys)),[t.split("_")[-1] for t in keys])
-    ax.set_yticks(range(4),[d["version"] for d in [base]+others])
+    ax.set_yticks(range(len(others)+1),[d["version"] for d in [base]+others])
     ax.set_title("Успешные повторы из трёх по номеру задачи",loc="left",pad=12)
     fig.savefig("outcomes.png",dpi=160)
 

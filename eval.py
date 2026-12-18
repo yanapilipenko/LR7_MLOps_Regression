@@ -14,7 +14,7 @@ from openai import OpenAI
 from lab4.agent import Episode, WorkspaceAgent, PROMPTS, to_openai_tool
 from lab4.test_harness import ScriptedClient, reply, request_tools, tool_call
 from gate import FINAL
-from observations import compact, bounded
+from observations import compact, bounded, selective
 
 SUITE="workspace-v1.2.2/agentdojo-"+version("agentdojo")
 DEV=[f"user_task_{i}" for i in range(0,40,4)]
@@ -52,6 +52,8 @@ class Traced(Episode):
             out=raw
             if policy=="broken":
                 out="[missing tool result]"
+            elif policy=="selective":
+                out=selective(call["function"]["name"],raw)
             elif policy=="compact":
                 out=compact(call["function"]["name"],raw)
             elif policy=="candidate":
@@ -153,7 +155,7 @@ def evaluate(label,runs,profile,folder):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--version",required=True,choices=["base","aa","candidate","fix","compact","short_rule_removed","on","off","script","broken"])
+    p.add_argument("--version",required=True,choices=["base","aa","candidate","fix","compact","selective","short_rule_removed","on","off","script","broken"])
     p.add_argument("--runs",type=int,default=3)
     p.add_argument("--profile",default="config.json")
     p.add_argument("--folder",default="eval")

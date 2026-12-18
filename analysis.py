@@ -5,6 +5,7 @@ from statistics import mean
 import json
 import mlflow
 from study import read
+from series import comparisons
 from gate import FINAL,compare
 
 
@@ -43,7 +44,7 @@ def analyze():
     base=read("base")
     lines=["# ЛР7. Как обнаружить регрессию ReAct",Path("forecast.md").read_text(encoding="utf8"),
            Path("eval/tracing.md").read_text(encoding="utf8")]
-    for v in ("aa","candidate",Path("eval/latest.txt").read_text().strip()):
+    for v in comparisons():
         d=read(v)
         r=compare(base,d)
         lines.extend([f"## {v} — {r['status']}",", ".join(r["reasons"])])

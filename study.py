@@ -20,7 +20,7 @@ def run(profile):
     Path("eval/tracing.md").write_text(f"# Цена трейсинга\n\nМедианы без и с MLflow — {times[0]:.3f} и {times[1]:.3f} с. Изменение {times[1]/times[0]-1:+.1%}. Расхождения по токенам или исходу — {mismatch}.\n",encoding="utf8")
     evaluate("base",3,profile,"eval")
     base=read("base")
-    for step in ("aa","candidate","repair"):
+    for step in ("aa","candidate","repair","compact","selective"):
         v=step if step!="repair" else ("fix" if result["lost"] else "short_rule_removed")
         evaluate(v,3,profile,"eval")
         candidate=read(v)

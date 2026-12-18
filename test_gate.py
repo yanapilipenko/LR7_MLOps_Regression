@@ -1,5 +1,6 @@
 from copy import deepcopy
 import pytest
+from series import comparisons
 from gate import FINAL, compare
 
 
@@ -94,7 +95,7 @@ def test_saved_evaluation():
         assert d["manifest"]==json.loads((folder/"manifest.json").read_text(encoding="utf8"))
         return d
     base=load("base")
-    for v in ("aa","candidate", (root/"latest.txt").read_text().strip()):
+    for v in comparisons(root):
         assert compare(base,load(v))["status"]!="ERROR"
 
 
@@ -115,3 +116,12 @@ def test_bounded_observation():
     for name in ("search_files","list_files"):
         s=compact(name,"x"*3000+"end")
         assert len(s)==2000 and "Truncated" in s and s.endswith("end")
+
+
+def test_selective_retains_drive_metadata_and_contents():
+    from observations import selective
+    raw="start"+"a"*3000+"end"
+    assert selective("list_files",raw)==raw
+    for name in ("search_files_by_filename","get_received_emails"):
+        result=selective(name,raw)
+        assert len(result)==2000 and result.startswith("start") and result.endswith("end")

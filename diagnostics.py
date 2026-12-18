@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sqlite3
 from statistics import median
+from series import comparisons
 from gate import FINAL, compare
 
 
@@ -36,20 +37,21 @@ def tools(db,trace):
 def details(db):
     a=read("base")
     b=read("candidate")
-    d=read(Path("eval/latest.txt").read_text().strip())
+    repairs=[read(v) for v in comparisons()[2:]]
     lost=compare(a,b)["lost"]
+    titles="|".join(v["version"] for v in repairs)
     lines=["# Результаты по задачам",
-           "|Задача|base|aa|candidate|исправление|Первый длинный ответ базы, символы|",
-           "|---|---:|---:|---:|---:|---|"]
+           f"|Задача|base|aa|candidate|{titles}|Первый длинный ответ базы, символы|",
+           "|---|"+"---:|"*(3+len(repairs))+"---|"]
     aa=read("aa")
     for t in FINAL:
-        counts=[sum(r["ok"] for r in v["tasks"][t]) for v in (a,aa,b,d)]
+        counts=[sum(r["ok"] for r in v["tasks"][t]) for v in (a,aa,b,*repairs)]
         item=next((f"{name} · {data['chars']}" for name,data in tools(db,a["tasks"][t][0]["trace"]) if data["chars"]>2000),"—")
         lines.append(f"|{t}|"+'|'.join(map(str,counts))+f"|{item}|")
     lines.append("\nУспехи из трёх повторов. Для длины взят первый повтор.\n")
     for t in lost:
         lines.append(f"## {t}\n")
-        for v in (a,b,d):
+        for v in (a,b,*repairs):
             r=v["tasks"][t][0]
             calls=[f"{name} ({s['chars']} → {s['visible_chars']})" for name,s in tools(db,r["trace"])]
             lines.append(f"- {v['version']} · {r['reason']} · {r['tokens']} токенов · " + " → ".join(calls))

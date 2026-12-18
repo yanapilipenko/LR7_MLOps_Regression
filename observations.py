@@ -29,3 +29,8 @@ def compact(name, raw):
         return bounded("Partial file index. Refine your search.\n" + result)
     except (KeyError, TypeError, ValueError, yaml.YAMLError):
         return bounded(raw)
+
+
+def selective(name, raw):
+    """Preserve the complete drive listing. Bound individual lookups."""
+    return raw if name == "list_files" else bounded(raw)

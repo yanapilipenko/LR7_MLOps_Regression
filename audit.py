@@ -3,6 +3,7 @@ import json
 import sqlite3
 from pathlib import Path
 from statistics import median
+from series import comparisons
 
 
 def audit(db,folder,versions):
@@ -51,7 +52,6 @@ def audit(db,folder,versions):
 
 
 if __name__=="__main__":
-    last=Path("eval/latest.txt").read_text().strip()
     with sqlite3.connect("file:mlflow.db?mode=ro",uri=True) as db:
-        body=audit(db,"eval",["off","on","base","aa","candidate",last])
+        body=audit(db,"eval",["off","on","base",*comparisons()])
     Path("AUDIT.md").write_text("# Сверка с MLflow\n\n"+body+"\n\nВ off трейсинг отключён. Сводка содержит только сумму токенов.\n",encoding="utf8")
