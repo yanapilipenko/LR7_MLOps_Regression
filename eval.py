@@ -49,7 +49,7 @@ class Traced(Episode):
             policy=self.config["policy"]
             out=raw
             if policy=="broken":
-                out=""
+                out="[missing tool result]"
             elif len(raw)>2000:
                 if policy=="candidate":
                     out=raw[:2000]
