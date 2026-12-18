@@ -13,6 +13,10 @@ def restore(root):
                 continue
             folder=root/"mlruns"/str(i)
             db.execute("UPDATE experiments SET artifact_location=? WHERE experiment_id=?",(folder.as_uri(),i))
+            for (tid,) in db.execute("SELECT request_id FROM trace_info WHERE experiment_id=?",(i,)).fetchall():
+                dest=folder/"traces"/tid/"artifacts"
+                if dest.is_dir():
+                    db.execute("UPDATE trace_tags SET value=? WHERE request_id=? AND key='mlflow.artifactLocation'",(dest.as_uri(),tid))
             for (uid,) in db.execute("SELECT run_uuid FROM runs WHERE experiment_id=?",(i,)).fetchall():
                 dest=folder/uid/"artifacts"
                 if dest.is_dir():

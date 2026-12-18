@@ -1,5 +1,18 @@
 # ЛР7 · Регрессия ReAct в AgentDojo
 
+**Решение гейта — FAIL.** Из 15 защищённых задач обрезка потеряла пять. Исправление восстановило три из них, но задачи 26 и 35 остались потерянными. Для выпуска сохраняется база.
+
+[Отчёт PDF, 4 страницы](REPORT.pdf) · [Текст отчёта](REPORT.md) · [Таблицы](TABLES.md) · [Проверка MLflow](AUDIT.md) · [Разбор задач](DIAGNOSTICS.md)
+
+|Серия|Успехи|Потери|Решение|
+|---|---:|---:|---|
+|База|45/90|—|Принята ранее|
+|[A/A](eval/aa.md)|45/90|0|PASS|
+|[Обрезка](eval/candidate.md)|30/90|5|FAIL|
+|[Исправление](eval/repair.md)|42/90|2|FAIL|
+
+![Карта результатов](outcomes.png)
+
 [Задание](https://github.com/dm780009/intsys/blob/main/LR7_mlops_regression.pdf) · [Прогноз](forecast.md) · [Отрицательный контроль](control/negative.md)
 
 Основа — [агент ЛР4](https://github.com/yanapilipenko/LR4_Tool_Agent) и загрузчик llama.cpp из [ЛР6](https://github.com/yanapilipenko/LR6_Multi_Agent). Используется конфигурация ReAct ЛР4, так как отдельная конфигурация ЛР5 недоступна. Qwen3-4B-Instruct-2507, Q4_K_M, температура 0, seed 42. Все действия инструментов происходят в изолированном workspace v1.2.2.
@@ -16,7 +29,24 @@ python gate.py control/script/summary.json control/broken/summary.json --report 
 
 Ожидается код 1. В контрольной серии ответы сценарные, токены условные. При подмене каждого наблюдения строкой [missing tool result] успех упал с 78/90 до 39/90. Сценарий заранее знает вызовы. Поэтому операции изменения состояния могут пройти даже при пропаже наблюдения, а задачи на извлечение данных теряют ответ. Для воспроизведения запустите eval.py с --version script и затем --version broken, указав --folder local-control.
 
+## Просмотр 370 трейсов без GPU
+
+После установки зависимостей выполните из корня проекта в свежей копии. Папка replay должна быть свободна. Архив содержит данные симулятора AgentDojo, запуски MLflow и результаты, сохранённые в Colab.
+
+```sh
+python -m zipfile -e evidence/LR7-results.zip replay
+cd replay
+python ../restore.py
+python ../audit.py
+python ../diagnostics.py
+python -m mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+В браузере откройте [MLflow](http://127.0.0.1:5000), выберите LR7-Qwen → Traces. Для примера откройте трейс `tr-d7febb707f9c01b582e605173dc86341` и сравните с `tr-ab54bbd69f1d85808bf47a2da86e9992`. Это первый повтор задачи 35. Смотрите сначала вывод list_files, затем аргументы delete_file. Идентификаторы остальных пар приведены в [разборе расхождений](eval/analysis.md). Для пересчёта таблиц и рисунка из корня выполните `python tables.py`.
+
 ## Серии с моделью
+
+[Открыть в Colab](https://colab.research.google.com/github/yanapilipenko/LR7_MLOps_Regression/blob/main/LR7_Colab.ipynb). Для нового локального запуска в свежем клоне сначала переименуйте папку eval в published-eval командой `python -c "from pathlib import Path; Path('eval').rename('published-eval')"`. Так опубликованные сводки не будут приняты за контрольные точки нового запуска. Ноутбук делает это автоматически. Исходные измерения относятся к коммиту 02c31e3, после них добавлена предварительная проверка лимита перед открытием спана.
 
 На CPU установите llama.cpp b12395 и поместите llama-server в PATH. В первом терминале запустите python serve.py (проверяет SHA-256 весов), во втором выполните следующие команды или выберите LR7 Study в меню отладки. В Colab выберите T4 и запустите LR7_Colab.ipynb. Для всех сравнений используйте один профиль оборудования.
 
@@ -35,7 +65,7 @@ python eval.py --version base --runs 3
 python gate.py eval/base/summary.json eval/candidate/summary.json --report gate_report.md
 ```
 
-Гейт защищает задачи с 3/3 и допускает одну неудачу. Новыми считаются переходы с 0–1 на 2–3 успеха. FAIL и ERROR останавливают CI, REVIEW требует разбора. Ветка negative-control проверяет поломку. До появления сводок модели основной workflow проверяет только сценарную базу с самой собой. Это не A/A модели. После загрузки eval/latest.txt CI проверяет последнего кандидата против базы.
+Гейт защищает задачи с 3/3 и допускает одну неудачу. Новыми считаются переходы с 0–1 на 2–3 успеха. FAIL и ERROR останавливают CI, REVIEW требует разбора. Ветка negative-control проверяет поломку. Ветка aa-check сравнивает базу с повторной серией. В main проверяется версия из eval/latest.txt. Код 1 для fix отражает реальную регрессию.
 
 ## Кодогенерация
 
@@ -43,7 +73,7 @@ Codex использован для адаптации агента, тесто�
 
 ## Проверки GitHub Actions
 
+- [A/A на Qwen, PASS](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50211399619)
+- [Исправление на Qwen, FAIL](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50211401885)
 - [Успешная проверка сценарной базы](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50200914304)
 - [Отрицательный контроль](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50200876520) завершился с кодом 1 после прохождения тестов.
-
-После переноса из Colab распакуйте архив в отдельную папку, сохраните исходный ZIP. Перейдите в папку с mlflow.db и mlruns, выполните python с путём к restore.py из этого проекта, затем запустите MLflow UI. Скрипт обновляет локальные пути артефактов в распакованной базе.
