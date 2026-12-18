@@ -1,0 +1,13 @@
+{
+  "folders": [{"path":"."}],
+  "extensions": {"recommendations":["ms-python.python","ms-python.debugpy"]},
+  "settings": {"python.testing.pytestEnabled":true, "python.envFile":"${workspaceFolder}/.env"},
+  "tasks": {"version":"2.0.0","tasks":[
+    {"label":"LR7 Tests","type":"process","command":"${command:python.interpreterPath}","args":["-m","pytest","-q"],"group":{"kind":"build","isDefault":true},"problemMatcher":[]},
+    {"label":"LR7 MLflow","type":"process","command":"${command:python.interpreterPath}","args":["-m","mlflow","ui","--backend-store-uri","sqlite:///mlflow.db"],"problemMatcher":[]}
+  ]},
+  "launch":{"version":"0.2.0","configurations":[
+    {"name":"LR7 Study","type":"debugpy","request":"launch","program":"${workspaceFolder}/study.py","console":"integratedTerminal"},
+    {"name":"LR7 Negative control","type":"debugpy","request":"launch","program":"${workspaceFolder}/gate.py","args":["control/script/summary.json","control/broken/summary.json"]}
+  ]}
+}
