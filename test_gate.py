@@ -80,3 +80,19 @@ def test_invalid_results():
         b=summary()
         b["tasks"][FINAL[0]][0].update(change)
         assert compare(a,b)["status"]=="ERROR"
+
+
+def test_saved_evaluation():
+    import json
+    from pathlib import Path
+    root=Path("published-eval") if Path("published-eval").is_dir() else Path("eval")
+    if not (root/"latest.txt").exists():
+        pytest.skip("No archived evaluation")
+    def load(v):
+        folder=root/v
+        d=json.loads((folder/"summary.json").read_text(encoding="utf8"))
+        assert d["manifest"]==json.loads((folder/"manifest.json").read_text(encoding="utf8"))
+        return d
+    base=load("base")
+    for v in ("aa","candidate", (root/"latest.txt").read_text().strip()):
+        assert compare(base,load(v))["status"]!="ERROR"

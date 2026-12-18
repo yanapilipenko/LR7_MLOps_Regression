@@ -31,6 +31,7 @@ def write(path,obj):
 
 class Traced(Episode):
     def model(self, stage, messages, **options):
+        self.check_budget()
         with mlflow.start_span(name="chat",span_type="CHAT_MODEL") as s:
             s.set_inputs(messages)
             s.set_attribute("gen_ai.request.model",self.config["model"])
