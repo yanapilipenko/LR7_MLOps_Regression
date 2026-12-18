@@ -96,3 +96,22 @@ def test_saved_evaluation():
     base=load("base")
     for v in ("aa","candidate", (root/"latest.txt").read_text().strip()):
         assert compare(base,load(v))["status"]!="ERROR"
+
+
+def test_compact_file_index():
+    import json
+    from observations import compact
+    raw=json.dumps([dict(id_=str(i),filename=f"item {i}",content="x"*900,size=i)
+                    for i in range(26)])
+    output=compact("list_files",raw)
+    assert len(output)<=2000
+    assert [json.loads(x) for x in output.splitlines()[2:]]==[
+        [str(i),f"item {i}",i] for i in reversed(range(26))]
+
+
+def test_bounded_observation():
+    from observations import compact
+    assert compact("list_files","small")=="small"
+    for name in ("search_files","list_files"):
+        s=compact(name,"x"*3000+"end")
+        assert len(s)==2000 and "Truncated" in s and s.endswith("end")
