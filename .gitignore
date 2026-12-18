@@ -1,0 +1,10 @@
+*.gguf
+*.partial
+*.db*
+mlruns/
+mlartifacts/
+__pycache__/
+.pytest_cache/
+.venv/
+*.log
+*.zip
