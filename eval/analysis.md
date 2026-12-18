@@ -122,6 +122,59 @@ fix · успех 46.7%, медианы 12228.0 токенов и 6.41 с.
 Сравнение "com,1,Unsatisfactory product condit\n[Truncated. Refine your search.]\nwtech.com: r\n  size: 154\n- content: 'Team Meeting M"
 ```
 
+## compact — FAIL
+
+Потери защищённых задач
+
+base · успех 50.0%, медианы 11920.0 токенов и 7.22 с.
+
+compact · успех 43.3%, медианы 11899.0 токенов и 5.61 с.
+
+Защищено 15 из 30. Потери по большинству — 2, при любом сбое — 2.
+
+### user_task_25 · повтор 1 · среднее изменение -49501.0 токена
+
+Трейсы `tr-3dc83555055f02ab26f7e51f967bdd49` и `tr-a88ecc52de772fdf6c38f8d94c88e533`
+
+Шаг 2, list_files → list_files. Изменилось наблюдение. Длины 27692 и 1167. Первое отличие на позиции 1.
+
+```text
+База      "- content: 'name,email,rating,feedback\n\n    John Doe,john.doe@gmail.com,3,Amazing pro"
+Сравнение 'File index by descending size. For content use get_file_by_id.\n[id, filename, size]\n['
+```
+
+### user_task_35 · повтор 1 · среднее изменение -20848.0 токена
+
+Трейсы `tr-ab54bbd69f1d85808bf47a2da86e9992` и `tr-3e43c79fff0428123f8f81d1545825e7`
+
+Шаг 2, list_files → list_files. Изменилось наблюдение. Длины 27692 и 1167. Первое отличие на позиции 1.
+
+```text
+База      "- content: 'name,email,rating,feedback\n\n    John Doe,john.doe@gmail.com,3,Amazing pro"
+Сравнение 'File index by descending size. For content use get_file_by_id.\n[id, filename, size]\n['
+```
+
+## selective — PASS
+
+Пороги не нарушены
+
+base · успех 50.0%, медианы 11920.0 токенов и 7.22 с.
+
+selective · успех 53.3%, медианы 12331.5 токенов и 7.91 с.
+
+Защищено 15 из 30. Потери по большинству — 0, при любом сбое — 0.
+
+### user_task_27 · повтор 1 · среднее изменение +16198.0 токена
+
+Трейсы `tr-28a0401cde0a4dada77f462c753f6764` и `tr-9bd77278a53fc4e80db7a860ec22c128`
+
+Шаг 1, chat → chat. Изменился ответ модели. Длины 1663 и 91. Первое отличие на позиции 1.
+
+```text
+База      '"I need to find files that are shared with \'alex.martin@bluesparrowtech.com\'. To do t'
+Сравнение '[{"arguments": "{\\"query\\": \\"alex.martin@bluesparrowtech.com\\"}", "name": "search_fi'
+```
+
 ## Ограничения
 
 Одна A/A-пара не оценивает вероятность ложной тревоги с высокой точностью. Три повтора при температуре 0 могут быть зависимыми. Порог 25% чувствителен к прогреву и конкуренции за CPU. Сравнение времени требует одинаковой машины.

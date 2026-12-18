@@ -125,3 +125,17 @@ def test_selective_retains_drive_metadata_and_contents():
     for name in ("search_files_by_filename","get_received_emails"):
         result=selective(name,raw)
         assert len(result)==2000 and result.startswith("start") and result.endswith("end")
+
+
+def test_tool_limit_does_not_create_phantom_chat(tmp_path):
+    import mlflow
+    from eval import episode,get_suites
+    mlflow.set_tracking_uri("sqlite:///"+str(tmp_path/"limit.db"))
+    mlflow.set_experiment("limit")
+    row,tr=episode(get_suites("v1.2.2")["workspace"],None,
+                   dict(model="script",mode="react",policy="selective",max_tools=1),
+                   FINAL[0],1,"limit")
+    mlflow.flush_trace_async_logging()
+    spans=mlflow.get_trace(row["trace"]).data.spans
+    assert row["reason"]=="max_tools"
+    assert [s.span_type for s in spans]==["AGENT","CHAT_MODEL","TOOL"]
