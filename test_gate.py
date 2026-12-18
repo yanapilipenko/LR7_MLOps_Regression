@@ -63,3 +63,20 @@ def test_trace(tmp_path):
         else:
             assert s.span_type=="TOOL" and s.name==e["name"]
             assert s.outputs["chars"]==len(e["result"])
+
+
+def test_saved_control():
+    import json
+    from pathlib import Path
+    a,b=[json.loads(Path("control",v,"summary.json").read_text(encoding="utf8")) for v in ("script","broken")]
+    result=compare(a,b)
+    assert result["status"]=="FAIL"
+    assert len(result["protected"])==26 and len(result["lost"])==13
+
+
+def test_invalid_results():
+    a=summary()
+    for change in ({"seconds":float("nan")},{"tokens":-1},{"run":3},{"ok":1}):
+        b=summary()
+        b["tasks"][FINAL[0]][0].update(change)
+        assert compare(a,b)["status"]=="ERROR"
