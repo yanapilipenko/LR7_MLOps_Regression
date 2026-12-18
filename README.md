@@ -40,3 +40,10 @@ python gate.py eval/base/summary.json eval/candidate/summary.json --report gate_
 ## Кодогенерация
 
 Codex использован для адаптации агента, тестов, гейта, протокола оценки, обработки трейсов и документации. Сохранённые результаты сценарного контроля и оценки модели находятся раздельно.
+
+## Проверки GitHub Actions
+
+- [Успешная проверка сценарной базы](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50200914304)
+- [Отрицательный контроль](https://github.com/yanapilipenko/LR7_MLOps_Regression/actions/runs/50200876520) завершился с кодом 1 после прохождения тестов.
+
+После переноса из Colab распакуйте архив в отдельную папку, сохраните исходный ZIP. Перейдите в папку с mlflow.db и mlruns, выполните python с путём к restore.py из этого проекта, затем запустите MLflow UI. Скрипт обновляет локальные пути артефактов в распакованной базе.
